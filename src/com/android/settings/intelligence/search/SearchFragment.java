@@ -346,7 +346,9 @@ public class SearchFragment extends Fragment implements SearchView.OnQueryTextLi
             View view = activity.getCurrentFocus();
             InputMethodManager imm = (InputMethodManager)
                     activity.getSystemService(Context.INPUT_METHOD_SERVICE);
-            imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+            if(view != null){
+                imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+            }
         }
 
         if (mResultsRecyclerView != null) {
