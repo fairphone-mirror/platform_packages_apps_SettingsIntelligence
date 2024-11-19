@@ -28,6 +28,7 @@ import android.os.BadParcelableException;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.ContextThemeWrapper;
+import android.os.SystemProperties;
 
 import com.android.settings.intelligence.R;
 import com.android.settings.intelligence.search.ResultPayload;
@@ -74,7 +75,11 @@ public class CursorToSearchResultConverter {
             "button_roaming_key",
     };
     private static final Set<String> prioritySettings = new HashSet(Arrays.asList(allowList));
-
+    private static final String[] notAllowList = {
+            "battery_health"
+    };
+    private static final Set<String> notAllowSet = new HashSet(Arrays.asList(notAllowList));
+    private static final String IS_BATTERY_HEALTH_HIDE = "persist.sys.is_battery_health_hide";
 
     public CursorToSearchResultConverter(Context context) {
         mContext = context;
@@ -140,6 +145,12 @@ public class CursorToSearchResultConverter {
         final List<String> breadcrumbs = getBreadcrumbs(siteMapManager, cursor);
         final int rank = getRank(title, baseRank, key);
         final Drawable icon = getIconForPackage(contextMap, pkgName, iconResStr);
+
+        int isBatteryPreferenceHided = SystemProperties.getInt(IS_BATTERY_HEALTH_HIDE,0);
+        if (isBatteryPreferenceHided == 1 && notAllowSet.contains(key)) {
+            Log.i(TAG,"The current keyword is not allowed to be searched, return null!");
+            return null;
+        }
 
         final SearchResult.Builder builder = new SearchResult.Builder()
                 .setDataKey(key)
