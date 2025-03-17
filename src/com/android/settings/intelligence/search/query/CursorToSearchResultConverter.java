@@ -81,6 +81,11 @@ public class CursorToSearchResultConverter {
     private static final Set<String> notAllowSet = new HashSet(Arrays.asList(notAllowList));
     private static final String IS_BATTERY_HEALTH_HIDE = "persist.sys.is_battery_health_hide";
 
+    private static final String[] notAllowList2 = {
+            "back_navigation_animation"
+    };
+    private static final Set<String> notAllowSet2 = new HashSet(Arrays.asList(notAllowList2));
+
     public CursorToSearchResultConverter(Context context) {
         mContext = context;
     }
@@ -149,6 +154,10 @@ public class CursorToSearchResultConverter {
         int isBatteryPreferenceHided = SystemProperties.getInt(IS_BATTERY_HEALTH_HIDE,0);
         if (isBatteryPreferenceHided == 1 && notAllowSet.contains(key)) {
             Log.i(TAG,"The current keyword is not allowed to be searched, return null!");
+            return null;
+        }
+
+        if(notAllowSet2.contains(key)){
             return null;
         }
 
