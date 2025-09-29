@@ -78,6 +78,9 @@ public class CursorToSearchResultConverter {
     private static final String[] notAllowList = {
             "battery_health"
     };
+    private String[] mSettingsNotSearchKeys = {
+            "override_desktop_mode_features"
+    };
     private static final Set<String> notAllowSet = new HashSet(Arrays.asList(notAllowList));
     private static final String IS_BATTERY_HEALTH_HIDE = "persist.sys.is_battery_health_hide";
 
@@ -150,6 +153,13 @@ public class CursorToSearchResultConverter {
         if (isBatteryPreferenceHided == 1 && notAllowSet.contains(key)) {
             Log.i(TAG,"The current keyword is not allowed to be searched, return null!");
             return null;
+        }
+
+        for (String keys : mSettingsNotSearchKeys) {
+            if (keys.equals(key)) {
+                Log.i(TAG,"The current keyword("+ key +") is not allowed to be searched, return null!");
+                return null;
+            }
         }
 
         final SearchResult.Builder builder = new SearchResult.Builder()
